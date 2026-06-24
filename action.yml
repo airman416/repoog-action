@@ -1,0 +1,67 @@
+name: 'RepoOG — Generate OG Image'
+description: 'Generate a beautiful Open Graph image for your site using RepoOG'
+author: 'Armaan Agrawal'
+branding:
+  icon: 'image'
+  color: 'purple'
+
+inputs:
+  repo:
+    description: 'GitHub repo (owner/repo). Defaults to current repo.'
+    required: false
+    default: '${{ github.repository }}'
+  url:
+    description: 'Site URL to auto-scrape title/description from'
+    required: false
+  template:
+    description: 'Template: auto, immersive, boldtype, editorial, default'
+    required: false
+    default: 'auto'
+  title:
+    description: 'Override title (skips auto-scraping)'
+    required: false
+  description:
+    description: 'Override description'
+    required: false
+  site:
+    description: 'Site label (e.g. mysite.com) shown on the image'
+    required: false
+  output:
+    description: 'Output path for the PNG file'
+    required: false
+    default: 'public/og-image.png'
+  repoog_url:
+    description: 'RepoOG service URL'
+    required: false
+    default: 'https://repoog.fly.dev'
+  gemini_key:
+    description: 'Gemini API key for AI-generated backgrounds (optional)'
+    required: false
+  bust:
+    description: 'Force regenerate image (bypass cache)'
+    required: false
+    default: 'false'
+
+outputs:
+  image_path:
+    description: 'Path to the generated PNG'
+    value: ${{ steps.generate.outputs.image_path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Generate OG Image
+      id: generate
+      shell: bash
+      run: ${{ github.action_path }}/entrypoint.sh
+      env:
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_TEMPLATE: ${{ inputs.template }}
+        INPUT_TITLE: ${{ inputs.title }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_SITE: ${{ inputs.site }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_REPOOG_URL: ${{ inputs.repoog_url }}
+        INPUT_GEMINI_KEY: ${{ inputs.gemini_key }}
+        INPUT_BUST: ${{ inputs.bust }}
